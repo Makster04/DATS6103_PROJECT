@@ -1,1 +1,17 @@
+# Large generated datasets
+Final_Modeling_Dataset.csv
+All_Engineered_Features.csv
+MODELS/Final_Modeling_Dataset.csv
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Raw source dataset (too large for GitHub)
 /commodity_trade_statistics_data.csv
