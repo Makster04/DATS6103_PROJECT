@@ -1,0 +1,4 @@
+Dataset,Accuracy,Precision,Recall,F1 Score,ROC-AUC,PR-AUC
+Training,0.7905,0.0627,0.8543,0.1168,0.8961,0.1482
+Validation,0.7929,0.0529,0.7751,0.099,0.8675,0.0867
+Final Test,0.7944,0.0546,0.785,0.1021,0.8721,0.0923

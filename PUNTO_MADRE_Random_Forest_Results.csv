@@ -1,0 +1,2 @@
+Minimum USD Exports,Eligible Countries,Training Rows,Validation Rows,Accuracy,Precision,Recall,F1 Score,ROC-AUC,True Negatives,False Positives,False Negatives,True Positives
+50000000000,11,108246,35888,0.8389991083370486,0.03899581589958159,0.8661710037174721,0.0746316463805253,0.91883117391401,29877,5742,36,233
