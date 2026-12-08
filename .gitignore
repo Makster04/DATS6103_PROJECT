@@ -14,4 +14,5 @@ __pycache__/
 .DS_Store
 
 # Raw source dataset (too large for GitHub)
+PUNTO_MADRE.csv
 /commodity_trade_statistics_data.csv
