@@ -1,42 +1,29 @@
+Absolutely. I'd reduce it to about half the length while keeping the specific examples, limitations, and costs.
+
 ## AI Disclosure
 
 ### What AI Was Used For
 
-AI tools were used as a supplementary resource during the development of this project. The team primarily used AI for technical assistance, troubleshooting, and clarification of concepts rather than having it independently conduct the analysis or make project decisions.
+AI tools were used as supplementary assistance throughout the project, primarily for:
 
-Specific uses included:
+1. **Research and methodology:** Discussing the research question, potential predictors, feature engineering, and the suitability of Logistic Regression and Random Forest.
+2. **Data preparation:** Troubleshooting Python and pandas workflows for cleaning, filtering, organizing, and analyzing international trade data. This included assistance understanding export growth, value shares, weight shares, and categorical variables.
+3. **Model development:** Explaining preprocessing techniques such as median imputation, standardization, one-hot encoding, class weighting, chronological data splitting, and classification thresholds.
+4. **Evaluation and interpretation:** Understanding precision, recall, F1-score, ROC-AUC, PR-AUC, confusion matrices, feature importance, and comparisons against baseline models.
 
-**1. Research and Project Development**
-- Discussing the research question and possible approaches to predicting future export performance.
-- Exploring potential features and considering appropriate modeling techniques.
-- Reviewing the overall project structure and methodology.
+### What AI Got Wrong or Missed
 
-**2. Python Assistance and Troubleshooting**
-- Getting help understanding Python and pandas functionality.
-- Troubleshooting coding errors and reviewing portions of the data-processing workflow.
-- Discussing approaches for filtering, cleaning, and organizing the international trade dataset.
-- Clarifying feature engineering concepts, including growth rates, export shares, and categorical variables.
+AI assistance did not adequately identify every data-quality issue or modeling limitation.
 
-**3. Machine Learning Support**
-- Understanding the implementation of Logistic Regression and Random Forest models.
-- Discussing preprocessing approaches, including missing-value handling, categorical encoding, and class imbalance.
-- Troubleshooting model pipelines and chronological train, validation, and test splits.
-- Understanding how classification thresholds affect model predictions.
+- **Unclassified trade:** Although the non-product code `9999AA` was removed, other six-digit codes from HS Chapter 99 remained. Chapter 99 eventually showed the largest positive Logistic Regression category coefficient. The team identified this as a limitation requiring further investigation.
+- **Categorical grouping:** An earlier approach grouped products into seven categories, resulting in most observations falling into "Other." The team changed to individual HS chapters to preserve more useful category information.
+- **Missing values:** Missing export weights could not simply be replaced with zero. The team reviewed the data and used median imputation within the modeling pipelines.
+- **Class imbalance:** The default 0.5 classification threshold produced poor Random Forest predictions. The team investigated the issue and tuned thresholds using validation data.
 
-**4. Model Evaluation and Interpretation**
-- Explaining evaluation metrics such as precision, recall, and F1-score.
-- Discussing confusion matrices and the interpretation of model performance.
-- Reviewing potential approaches for comparing model results against baseline methods.
-- Clarifying how to interpret feature importance and visualizations.
+### Human Review and Costs
 
-### Limitations and Human Review
+The team was responsible for validating the dataset, making cleaning and feature-selection decisions, developing the models, evaluating performance, and interpreting the final findings. AI-generated suggestions and code were reviewed rather than automatically accepted.
 
-AI assistance was not always accurate or sufficient. For example, during data preparation, potential issues involving unknown or invalid feature values were not adequately identified by AI. The team had to review the dataset, investigate these issues, and make decisions about removing problematic features or records where appropriate.
+There was no separately documented monetary cost for AI or computational resources. However, the project considered the practical costs of incorrect predictions: false positives require unnecessary analyst review, while false negatives represent potentially missed export opportunities. This informed the decision to evaluate precision, recall, F1-score, and performance at comparable watchlist sizes rather than relying on accuracy alone.
 
-This reinforced the importance of manually inspecting the data and validating suggestions rather than automatically accepting AI-generated recommendations.
-
-### Human Contributions
-
-The team remained responsible for the actual data exploration, cleaning decisions, feature selection, model development, evaluation, interpretation of results, and final conclusions. AI suggestions were reviewed and adapted where useful, and decisions about the final methodology were made by the team.
-
-AI-generated explanations and troubleshooting suggestions were treated as guidance, not as a substitute for understanding or verifying the underlying work.
+[Project notebook – GitHub](https://github.com/Makster04/DATS6103_PROJECT/blob/main/Report_Notebook.ipynb?utm_source=chatgpt.com)
