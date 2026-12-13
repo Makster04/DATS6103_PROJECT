@@ -1,5 +1,3 @@
-Absolutely. I'd reduce it to about half the length while keeping the specific examples, limitations, and costs.
-
 ## AI Disclosure
 
 ### What AI Was Used For
