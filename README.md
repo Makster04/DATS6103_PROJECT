@@ -1,112 +1,115 @@
 # Forecasting the Next Breakout Exports
 
 **DATS 6103 · Fall 2026**  
-**Team:** Mak Trnka, Galileo Frank Perricone, and Miguel Sanchez Zanella
+**Team:** Mak Trnka, Galileo Frank Perricone and Miguel Sanchez Zanella
 
-## 1. Research Question & Purpose
+> **Our question:** Among products outside their country's top 10% of exports by dollar value, can
+> past trade records predict which ones will enter the top 10% the following year, better than
+> simply watching the products ranked just below the cutoff?
 
-### Research Question
+An export-promotion agency or market-research team has limited time to review products. It can
+watch the products that finished just below last year's cutoff, or let a model rank products by
+their recent growth, export shares and category. We compare the two watchlists for the same review
+effort.
 
-Each year, a country’s export rankings show which commodities bring in the most money. We will use past trade records to forecast which products could join that leading group next year.
-
-> **Our question:** Among commodities currently outside their country’s top 10% of exports by dollar value, which features best predict entry into the top 10% the following year?
-
-### Who Cares and Why
-
-- **Export-promotion agencies** can use a watchlist to prioritize outreach to exporters of promising products.
-- **Market research teams** can use the same watchlist to decide which commodities deserve a closer look.
-
-### Decision the Answer Could Inform
-
-Both groups have limited time to review products. One approach is to watch the commodities that finished just below last year’s cutoff. Another is to use export growth, export shares, and commodity category to build a watchlist.
-
-> For the same number of products reviewed, which approach identifies more commodities that enter the top 10% the following year?
+The full analysis, with the code behind every number, is **[`Report_Notebook.ipynb`](Report_Notebook.ipynb)**.
 
 ---
 
-## 2. Data
+## Results
 
-### Data Source
+On the test years, **2013–2016** (273,592 products, 4,044 of which entered the top 10%, 1.48%),
+with each model's threshold chosen on the validation years:
 
-- **Dataset:** *Global Commodity Trade Statistics*
-- **Source:** United Nations, available through [Kaggle](https://www.kaggle.com/datasets/unitednations/global-commodity-trade-statistics).
-- **Size and scope:** The CSV contains **8,225,871 rows and 10 columns**. We use annual product-level export records and exclude aggregate totals to avoid double counting.
-- **Study period:** We use forecast years through **2011** for training, **2012** for validation, and **2013–2016** for final testing.
+| Watchlist | Products flagged | Entrants caught | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| Majority class (always "no entry") | 0 | 0 | – | 0.000 | 0.000 |
+| One below the cutoff (the rule) | 353 | 160 | 0.453 | 0.040 | 0.073 |
+| Logistic regression, threshold 0.78 | 12,658 | 1,512 | 0.119 | 0.374 | 0.181 |
+| Random forest, threshold 0.10 | 9,514 | 1,300 | 0.137 | 0.321 | 0.192 |
+| Logistic regression, top pick in each country and year | 353 | 126 | 0.357 | 0.031 | 0.057 |
+| Random forest, top pick in each country and year | 353 | 101 | 0.286 | 0.025 | 0.046 |
 
-### Unit of Observation
+- **On F1, both models beat both baselines in every test year** (random forest 0.184–0.203,
+  logistic regression 0.175–0.194, rule 0.057–0.085).
+- **For a watchlist the same size as the rule's** (one product per country and year), **the rule
+  catches more entrants** (160) than either model (126 and 101). A short watchlist should use the
+  cutoff rule; a model pays off only for a broader screen of thousands of products a year.
+- **Both models rely mostly on a product's current share of national export value.** Recent growth
+  adds little.
 
-A source row records one country’s annual trade in one commodity for a given trade flow, such as exports or imports.
-
-> Each modeling row represents **one country–commodity pair in one forecast year**. For example, a 2013 forecast uses information available through 2012. The product’s 2013 rank determines the outcome.
-
-### Important Variables
-
-We use eight source fields: country, year, commodity code, trade flow, dollar value, weight, commodity category, and quantity unit. From these fields, we build the binary outcome and eight predictors.
-
-| Role | Variable(s) | What they represent |
-|---|---|---|
-| Outcome | Entry into the top 10% | Among products previously below the cutoff, **1** means the product enters its country’s top 10% the following year. **0** means it remains below the cutoff. |
-| Predictors 1–3 | Three annual export growth rates | The year-over-year percentage change in the product’s export value for each of the three preceding years. |
-| Predictors 4–5 | Two annual export value shares | The product’s share of its country’s reported export value in each of the two most recent years. |
-| Predictors 6–7 | Two annual export weight shares | The product’s share of its country’s reported export weight in those same two years. |
-| Predictor 8 | Commodity category | The broader group to which the product belongs. |
-| Identification and quality checks | Country, year, commodity code, trade flow, and quantity unit | Identify export records, link products across years, and check whether missing weights are more common for particular quantity units. |
-
-### Coverage and Limitations
-
-Our coverage check identified **100 countries** with at least one eligible commodity in the training period, in 2012, and in each test year from 2013 through 2016. Missing product records can shift national rankings, and missing or estimated weights can distort weight shares. We will leave the outcome unlabeled when a product’s following-year rank cannot be verified.
-
-> A breakout measures a change in **rank within a country’s export mix**. A commodity can enter the top 10% because its own exports grew or because higher-ranked exports fell.
+Section 5 of the report sets out what these results do not support.
 
 ---
 
-## 3. Exploratory Analysis
+## How to run it
 
-Before modeling, we will use the training data to examine how often products enter the top 10% and what those products looked like a year earlier.
+1. **Clone the repository.**
+2. **Download the data.** The raw file is about 1.2 GB, too large for GitHub, so it is not in the
+   repository. Download *Global Commodity Trade Statistics* from Kaggle (a free account is needed):
+   <https://www.kaggle.com/datasets/unitednations/global-commodity-trade-statistics>. Unzip it and
+   put `commodity_trade_statistics_data.csv` in the repository's top folder, next to
+   `Report_Notebook.ipynb`. The notebook reads it from there and creates no other data files.
+3. **Install the packages** (Python 3.11):
+   ```
+   python -m venv .venv
+   .venv\Scripts\activate          # Windows; on macOS or Linux: source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+4. **Run `Report_Notebook.ipynb` from top to bottom** (Run All in Jupyter or VS Code). It takes
+   about 10 minutes, mostly the random forest search. Every random step uses the seed 6103, so the
+   results are the same on every run. To produce the HTML report in one step:
+   ```
+   jupyter nbconvert --to html --execute Report_Notebook.ipynb
+   ```
 
-- Check for duplicate country–commodity–year records, missing years, and zero starting values that make percentage growth undefined.
-- Examine country and commodity coverage over time and check missing weights by quantity unit.
-- Compare how often eligible products **enter the top 10%** versus **remain below the cutoff**.
-- Compare entry rates across commodity categories and by distance from the previous year’s cutoff.
-- Examine relationships among export growth, value shares, and weight shares using a correlation heatmap.
-
-> A chart of entry rates by prior rank will show how informative the cutoff already is. That gives us a practical benchmark for judging the forecasts.
-
----
-
-## 4. Modeling Plan
-
-We will compare two supervised classification methods using the same eight predictors, eligible products, and forecast years.
-
-### Method 1: Random Forest Classifier
-
-- **Purpose:** Estimate which commodities are likely to enter the top 10% the following year.
-- **Why it fits:** A random forest can capture nonlinear relationships and interactions. For example, recent growth may be more informative for a product that already accounts for a larger share of national export value.
-- **Inputs and outcome:** Three annual growth rates, two value shares, two weight shares, and commodity category predict whether a product enters the top 10%.
-
-### Method 2: Binary Logistic Regression
-
-- **Purpose:** Estimate the probability that a commodity enters the top 10% the following year.
-- **Why it fits:** Logistic regression provides an interpretable comparison. Its coefficients describe how each predictor relates to the estimated odds of entry while holding the other predictors constant.
-- **Inputs and outcome:** We use the same eight predictors and binary outcome as the random forest so the models can be compared directly.
-
-### Baseline and Model Comparison
-
-- **Majority-class baseline:** Always predict the most common outcome in the training data.
-- **Closest-to-cutoff baseline:** Select the products ranked just below the previous year’s top 10%. Match each model’s watchlist size within each country and forecast year.
-- **Validation:** Fit preprocessing on training data only. Use 2012 to select each model’s classification threshold. Remove one feature group at a time and measure the change in validation F1 to assess its contribution.
-- **Final evaluation:** Refit the models using data through 2012 and evaluate them on **2013–2016**. Our primary metric is **F1 for products entering the top 10%**. We will also report precision, recall, and a confusion matrix for each model.
-
-> **Precision** tells us what share of the watchlist actually entered the top 10%. **Recall** tells us what share of all actual entrants the watchlist captured. **F1** summarizes the balance between the two.
+`Report_Notebook.ipynb` is the only notebook needed. `EDA.ipynb` is an earlier draft of the
+exploration and cleaning, which the report notebook now contains.
 
 ---
 
-## 5. How We’ll Present the Findings
+## Data
 
-We will present the project in a written report and a short oral presentation.
+- **Source:** United Nations, *Global Commodity Trade Statistics*, via Kaggle (link above). The CSV
+  has one row per country, year, 6-digit HS product code and trade direction, with the value in US
+  dollars, the weight and the quantity.
+- **What we keep:** exports only (imports, re-imports and **re-exports are excluded**, because
+  re-exports are goods made elsewhere); the years 2003–2016; and only the countries that report
+  exports in every one of those years. National total rows and the catch-all code `9999AA` are set
+  aside.
+- **One modeling row** is one product outside its country's top 10% in one year (the feature year),
+  labeled 1 if it is in the top 10% the following year and 0 if not. The "top 10%" is the
+  highest-value 10% of a country's products that year. Outcomes that cannot be verified are left
+  unlabeled.
+- **Who is missing:** countries with gaps in their reporting; products without three consecutive
+  prior years of exports (new or intermittent exports); trade that appears in national totals but
+  not in any product row; and services, which the data does not cover.
 
-- **Written report:** An HTML report will document the data preparation, exploratory analysis, model comparisons, limitations, and AI use. The GitHub repository will include the analysis and instructions for reproducing it.
-- **Presentation:** We will open with the watchlist decision, explain how a product qualifies as a new top-10% export, and show how each model performed against the cutoff rule.
-- **Visuals:** A two-year rank diagram will illustrate entry. A bar chart will show entry rates by distance from the cutoff. A feature comparison chart will show changes in validation F1, and confusion matrices will show false alarms and missed entrants.
+## Design
 
-> We will close by showing which feature groups contributed most and how many new top-10% exports each approach identified for the same amount of review.
+- **Predictors (eight):** growth in each of the last three years, measured as a log ratio
+  (log of this year's value over last year's) because percent growth reaches thousands of percent
+  when the starting value is tiny; the product's share of national export value this year and last
+  year; its share of national export weight this year and last year; and its HS chapter.
+- **One design for both models.** Logistic regression and random forest use the same rows, the same
+  eight predictors and the same chronological split by outcome year:
+  **training 2007–2010, validation 2011–2012, test 2013–2016.** Preprocessing (median imputation of
+  missing weight shares, plus scaling and one-hot encoding for the logistic regression) sits inside
+  a scikit-learn pipeline, so it is fitted on training rows only.
+- **Validation:** each model's classification threshold, and the random forest's settings, are
+  chosen on the validation years. The test years are used once, for the final comparison.
+- **Baselines:** the majority class (always predict "no entry"), and the one-below-cutoff rule
+  (flag the product ranked just below the top-10% cutoff in each country and year).
+- **Metric:** F1 for the entering class, with precision and recall, plus the number of entrants
+  each watchlist catches when it has the same number of products as the rule's (one per country and
+  year). Accuracy is not used to compare: so few products enter that predicting "no entry" for
+  everything is almost always right.
+
+## Repository contents
+
+| File | What it is |
+|---|---|
+| `Report_Notebook.ipynb` | The report: question, data, exploration, cleaning, both models, results and limitations |
+| `requirements.txt` | Python packages and versions used |
+| `ORIGINAL_PROPOSAL.md` | The project proposal from November |
+| `PROMPT_LOG.md` | AI use disclosure |
