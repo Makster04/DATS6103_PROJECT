@@ -63,8 +63,8 @@ Section 5 of the report sets out what these results do not support.
    jupyter nbconvert --to html --execute Report_Notebook.ipynb
    ```
 
-`Report_Notebook.ipynb` is the only notebook needed. `Explore_simple.ipynb` is an earlier draft of
-the exploration and cleaning, which the report notebook now contains.
+`Report_Notebook.ipynb` is the only notebook needed. `EDA.ipynb` is an earlier draft of the
+exploration and cleaning, which the report notebook now contains.
 
 ---
 
@@ -112,4 +112,4 @@ the exploration and cleaning, which the report notebook now contains.
 | `Report_Notebook.ipynb` | The report: question, data, exploration, cleaning, both models, results and limitations |
 | `requirements.txt` | Python packages and versions used |
 | `ORIGINAL_PROPOSAL.md` | The project proposal from November |
-| `PROMPT_LOG.ipynb` | AI use disclosure |
+| `PROMPT_LOG.md` | AI use disclosure |
