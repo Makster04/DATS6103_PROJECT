@@ -23,5 +23,3 @@ AI assistance did not adequately identify every data-quality issue or modeling l
 The team was responsible for validating the dataset, making cleaning and feature-selection decisions, developing the models, evaluating performance, and interpreting the final findings. AI-generated suggestions and code were reviewed rather than automatically accepted.
 
 There was no separately documented monetary cost for AI or computational resources. However, the project considered the practical costs of incorrect predictions: false positives require unnecessary analyst review, while false negatives represent potentially missed export opportunities. This informed the decision to evaluate precision, recall, F1-score, and performance at comparable watchlist sizes rather than relying on accuracy alone.
-
-[Project notebook – GitHub](https://github.com/Makster04/DATS6103_PROJECT/blob/main/Report_Notebook.ipynb?utm_source=chatgpt.com)
