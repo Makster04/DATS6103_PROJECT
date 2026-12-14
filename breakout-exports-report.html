@@ -11197,6 +11197,52 @@ Validation Recall: 0.0000
 </div>
 </div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_remove-input" id="cell-id=85995d72">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [27]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Markdown</span>
+
+<span class="n">best_pr_auc</span> <span class="o">=</span> <span class="n">tuning_results_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"PR-AUC"</span><span class="p">]</span>
+<span class="n">weighted</span> <span class="o">=</span> <span class="n">tuning_results_df</span><span class="p">[</span><span class="s2">"class_weight"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+<span class="n">top_zero_f1</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">tuning_results_df</span><span class="p">[</span><span class="s2">"F1"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>  <span class="c1"># leading rows with F1 = 0</span>
+<span class="c1"># The text below relies on these holding; stop if a rerun changes them.</span>
+<span class="k">assert</span> <span class="n">top_zero_f1</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">weighted</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="n">top_zero_f1</span><span class="p">]</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">tuning_results_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">weighted</span><span class="p">,</span> <span class="s2">"F1"</span><span class="p">]</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">tuning_results_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">weighted</span><span class="p">,</span> <span class="s2">"PR-AUC"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">tuning_results_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">weighted</span><span class="p">,</span> <span class="s2">"PR-AUC"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+<span class="n">top_forests</span> <span class="o">=</span> <span class="s2">"top-ranked forest shows"</span> <span class="k">if</span> <span class="n">top_zero_f1</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">top_zero_f1</span><span class="si">}</span><span class="s2"> top-ranked forests show"</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="sa">f</span><span class="s2">"""**Interpretation: reading the tuning table**</span>
+
+<span class="s2">The configurations are ranked by PR-AUC (average precision), which is calculated from the predicted</span>
+<span class="s2">probabilities and does not depend on any cutoff. It measures how well a forest ranks entrants above</span>
+<span class="s2">non-entrants. The best configuration scores </span><span class="si">{</span><span class="n">best_pr_auc</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> on the validation years, about</span>
+<span class="si">{</span><span class="n">best_pr_auc</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">y_validation</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> times the </span><span class="si">{</span><span class="n">y_validation</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> that random guessing would achieve.</span>
+
+<span class="s2">The **F1**, **Recall**, **Precision** and **Balanced Accuracy** columns are different: they come from</span>
+<span class="s2">`model.predict`, which labels a product as an entrant only when its probability is at least 0.5. They</span>
+<span class="s2">describe performance at the default 0.5 cutoff, not the model's best achievable performance.</span>
+
+<span class="s2">That is why the </span><span class="si">{</span><span class="n">top_forests</span><span class="si">}</span><span class="s2"> an F1 of 0 despite the highest PR-AUC. Without class weighting</span>
+<span class="s2">(`class_weight` is empty), a forest's probability is roughly the share of entrants among similar</span>
+<span class="s2">training products. Because only about </span><span class="si">{</span><span class="n">y_train</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> of training products enter, almost no</span>
+<span class="s2">validation product reaches 0.5, so nothing is predicted to enter, and recall and F1 are 0. The</span>
+<span class="s2">forests still rank entrants above non-entrants, but at low probabilities (for example, 0.10 versus</span>
+<span class="s2">0.01). The `balanced` configurations push all probabilities up, so 0.5 flags more products and F1 is</span>
+<span class="s2">no longer 0, but their PR-AUC is lower, so they do not rank products any better.</span>
+
+<span class="s2">We therefore choose the configuration by PR-AUC and tune the cutoff separately on the validation</span>
+<span class="s2">years. The tuned threshold and the resulting F1 are printed under "Choose the threshold on the</span>
+<span class="s2">validation years" and in the "Summary table" below. Those are the F1 figures to compare with other</span>
+<span class="s2">models, not the 0.5 values in this table."""</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell-outputWrapper">
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
@@ -12602,6 +12648,68 @@ and with exactly as many picks as the rule makes.</p>
 </div>
 </div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_remove-input" id="cell-id=75281aed">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [37]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Markdown</span>
+
+<span class="n">row</span> <span class="o">=</span> <span class="n">comparison</span><span class="o">.</span><span class="n">loc</span>
+<span class="n">rule</span><span class="p">,</span> <span class="n">majority</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"one below cutoff"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"majority class (always 0)"</span><span class="p">]</span>
+<span class="n">lr</span><span class="p">,</span> <span class="n">rf</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="sa">f</span><span class="s2">"logistic, threshold </span><span class="si">{</span><span class="n">THRESHOLD</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="sa">f</span><span class="s2">"random forest, threshold </span><span class="si">{</span><span class="n">RF_THRESHOLD</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
+<span class="n">lr_top</span><span class="p">,</span> <span class="n">rf_top</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="sa">f</span><span class="s2">"logistic, top </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="sa">f</span><span class="s2">"random forest, top </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
+<span class="n">lr_default</span><span class="p">,</span> <span class="n">rf_default</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"logistic, threshold 0.5"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"random forest, threshold 0.5"</span><span class="p">]</span>
+<span class="n">caught</span> <span class="o">=</span> <span class="s2">"entrants caught"</span>
+<span class="c1"># The text below relies on these holding; stop if a rerun changes them.</span>
+<span class="k">assert</span> <span class="n">lr</span><span class="p">[</span><span class="s2">"f1"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">rule</span><span class="p">[</span><span class="s2">"f1"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">rf</span><span class="p">[</span><span class="s2">"f1"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">rule</span><span class="p">[</span><span class="s2">"f1"</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">rf</span><span class="p">[</span><span class="s2">"flagged"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">lr</span><span class="p">[</span><span class="s2">"flagged"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">rf</span><span class="p">[</span><span class="s2">"precision"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">lr</span><span class="p">[</span><span class="s2">"precision"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">lr</span><span class="p">[</span><span class="n">caught</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">rf</span><span class="p">[</span><span class="n">caught</span><span class="p">]</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">f1_by_year</span><span class="p">[</span><span class="n">rf_tuned</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">f1_by_year</span><span class="p">[</span><span class="n">lr_tuned</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">lr_top</span><span class="p">[</span><span class="n">caught</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">rule</span><span class="p">[</span><span class="n">caught</span><span class="p">]</span> <span class="ow">and</span> <span class="n">rf_top</span><span class="p">[</span><span class="n">caught</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">rule</span><span class="p">[</span><span class="n">caught</span><span class="p">]</span>
+<span class="n">forest_at_default</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"flags no products at all"</span> <span class="k">if</span> <span class="n">rf_default</span><span class="p">[</span><span class="s2">"flagged"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span>
+                     <span class="k">else</span> <span class="sa">f</span><span class="s2">"flags only </span><span class="si">{</span><span class="n">rf_default</span><span class="p">[</span><span class="s1">'flagged'</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> products"</span><span class="p">)</span>
+<span class="n">same_as_majority</span> <span class="o">=</span> <span class="p">(</span><span class="s2">", and the forest at 0.5 scores exactly the same"</span>
+                    <span class="k">if</span> <span class="n">rf_default</span><span class="p">[</span><span class="s2">"flagged"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="sa">f</span><span class="s2">"""**Interpretation (2016)**</span>
+
+<span class="s2">At the thresholds chosen on the validation years, both models beat the rule on F1 in 2016:</span>
+<span class="si">{</span><span class="n">rf</span><span class="p">[</span><span class="s1">'f1'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> for the random forest (threshold </span><span class="si">{</span><span class="n">RF_THRESHOLD</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">) and </span><span class="si">{</span><span class="n">lr</span><span class="p">[</span><span class="s1">'f1'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> for the logistic</span>
+<span class="s2">regression (threshold </span><span class="si">{</span><span class="n">THRESHOLD</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">), against </span><span class="si">{</span><span class="n">rule</span><span class="p">[</span><span class="s1">'f1'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> for the rule. Of the </span><span class="si">{</span><span class="n">y_fy</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span>
+<span class="s2">products that entered the top 10% in 2016, the forest caught </span><span class="si">{</span><span class="n">rf</span><span class="p">[</span><span class="n">caught</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> (recall </span><span class="si">{</span><span class="n">rf</span><span class="p">[</span><span class="s1">'recall'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">),</span>
+<span class="s2">the logistic regression </span><span class="si">{</span><span class="n">lr</span><span class="p">[</span><span class="n">caught</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> (recall </span><span class="si">{</span><span class="n">lr</span><span class="p">[</span><span class="s1">'recall'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">) and the rule </span><span class="si">{</span><span class="n">rule</span><span class="p">[</span><span class="n">caught</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span>
+<span class="s2">(recall </span><span class="si">{</span><span class="n">rule</span><span class="p">[</span><span class="s1">'recall'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">). The rule flags at most one product per country, </span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> in all, so it can</span>
+<span class="s2">never find more than a small share of entrants.</span>
+
+<span class="s2">The two models get there in slightly different ways. The forest flags fewer products</span>
+<span class="s2">(</span><span class="si">{</span><span class="n">rf</span><span class="p">[</span><span class="s1">'flagged'</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> versus </span><span class="si">{</span><span class="n">lr</span><span class="p">[</span><span class="s1">'flagged'</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">) and is right more often (precision </span><span class="si">{</span><span class="n">rf</span><span class="p">[</span><span class="s1">'precision'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span>
+<span class="s2">versus </span><span class="si">{</span><span class="n">lr</span><span class="p">[</span><span class="s1">'precision'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">), while the logistic regression catches more entrants. The forest's F1 is</span>
+<span class="s2">slightly higher in every test year (see the year-by-year table above), a small but consistent edge.</span>
+
+<span class="s2">The rule's strength is precision: </span><span class="si">{</span><span class="n">rule</span><span class="p">[</span><span class="s1">'precision'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> of its </span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> picks entered. Held to the rule's</span>
+<span class="s2">list size (their top </span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> products), the forest catches </span><span class="si">{</span><span class="n">rf_top</span><span class="p">[</span><span class="n">caught</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> entrants and the logistic</span>
+<span class="s2">regression </span><span class="si">{</span><span class="n">lr_top</span><span class="p">[</span><span class="n">caught</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">, both fewer than the rule's </span><span class="si">{</span><span class="n">rule</span><span class="p">[</span><span class="n">caught</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">. So the models' F1</span>
+<span class="s2">advantage comes from finding many more entrants at a lower hit rate, not from picking better at the</span>
+<span class="s2">top of the list.</span>
+
+<span class="s2">The thresholds are not comparable between models. The logistic regression is trained with balanced</span>
+<span class="s2">class weights, which push its probabilities up, while the forest is not, so its probabilities stay</span>
+<span class="s2">low. At the default 0.5 cutoff the forest </span><span class="si">{</span><span class="n">forest_at_default</span><span class="si">}</span><span class="s2">, and the logistic regression flags</span>
+<span class="si">{</span><span class="n">lr_default</span><span class="p">[</span><span class="s1">'flagged'</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> (F1 </span><span class="si">{</span><span class="n">lr_default</span><span class="p">[</span><span class="s1">'f1'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">). This is why each model is evaluated at its</span>
+<span class="s2">own tuned threshold.</span>
+
+<span class="s2">Accuracy is not a useful comparison here. The majority-class row predicts "no entry" for every</span>
+<span class="s2">product: because only </span><span class="si">{</span><span class="n">y_fy</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2"> of products enter, it is </span><span class="si">{</span><span class="n">majority</span><span class="p">[</span><span class="s1">'accuracy'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> accurate</span>
+<span class="s2">while catching no entrants</span><span class="si">{</span><span class="n">same_as_majority</span><span class="si">}</span><span class="s2">. Finally, both thresholds were tuned on the validation</span>
+<span class="s2">years to maximize F1, while the rule has no setting to tune, so the comparison with the rule leans</span>
+<span class="s2">slightly in the models' favor."""</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell-outputWrapper">
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
@@ -12972,6 +13080,17 @@ before testing, so they use less history than they could.</li>
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=18e955fd">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>We used AI assistants throughout the project to explore potential datasets, develop and debug Python code, evaluate alternative modeling approaches, interpret results, and revise written explanations. We reviewed generated suggestions against the underlying data and course methodology. In several instances, we modified or rejected AI-generated recommendations after examining the data. The following prompt log documents this assistance, followed by a specific example of an AI-generated recommendation that we corrected.</p>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=920f2b25">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -13091,67 +13210,95 @@ before testing, so they use less history than they could.</li>
 <p>[pasted the four-level grading scale: Absent, Generic, Specific, Consequential] i think this is what it is / pull from main to check</p>
 <p>any that could be found here? [pasted a prompt log, which includes prompts from a separate jobs/AI-exposure project]</p>
 <p>give me allgive me all of the prompts since the last time I asked</p>
+<p>how well does the notebook fulfill these guidelines?
+[guidelines, notebooks, html]</p>
+<p>i didn't see a confusion matrix in the html, is it even there? I don't think it's worth editing the current notebook but I want to fix up the presentation</p>
+<p>yeah not going to do that. that removed all the formatting and tables. is there an image I can use to replace the one in slide 18?</p>
+<p>no don't make one, I'm asking if there is one in teh html</p>
+<p>My friend says the html doesn’t match the notebook, is that true?</p>
+<p>how do I save a ipynb as an html without re running the code</p>
 <p><strong>Miguel:</strong></p>
 <p>Log prompt: Where in the data transformation is best to log the numeric values to normalize values of growth and weight in Thousands.</p>
 <p>Presentation: give us suggestions to have the storytelling on the results given by Random Forest and Logistic regression.</p>
 <p><strong>Mak:</strong></p>
-<p>We got these results on the dataset (pictured).</p>
-<ol start="2">
-<li><p>What are some ways we could judge accuracy based off of whether the guess was medium instead of high (not as bad) versus low instead of high (worse)?</p>
-</li>
-<li><p>Why does it say there are four commits I have yet to push? I just pulled in all the data from the origin.</p>
-</li>
-<li><p>Yes, push it.</p>
-</li>
-<li><p>Make a .py file that pulls from the commodity_trade_statistics_data.csv and finds...</p>
-</li>
-<li><p>Why cant I run git fetch main?</p>
-</li>
-<li><p>Something seems wrong, is gpbranch up to date with main?</p>
-</li>
-<li><p>Yep, do all of that.</p>
-</li>
-<li><p>Check why the PR is unstable.</p>
-</li>
-<li><p>Explain this code block to me (the "Check records before aggregation" cell from Explore.ipynb).</p>
-</li>
-<li><p>So whats "All-commodity total rows kept separately: 2,309"?</p>
-</li>
-<li><p>Whats a "chapter"?</p>
-</li>
-<li><p>Where did this "commodity_groups" dictionary come from?</p>
-</li>
-<li><p>What is the simplest possible version of explore.ipynb that still does steps 1–5 in the steps.ipynb?</p>
-</li>
-<li><p>The real CSV is now in this folder.</p>
-</li>
-<li><p>What do we lose by using the simple one for our EDA step instead of the original explore.ipynb?</p>
-</li>
-<li><p>Add the cells that matter most, please.</p>
-</li>
-<li><p>How does the resulting explore_simple.ipynb compare to the data_cleaning.ipynb?</p>
-</li>
-<li><p>Why does the EDA in explore simple start in 2007 instead of 2003?</p>
-</li>
-<li><p>I want to exclude products with missing growth rates. Also, the EDA needs to go before the transformation steps. We need to be able to show our professor how we came to the conclusions about the data that resulted in the choices within explore.ipynb.</p>
-</li>
-<li><p>Remove any safeguards that were ruled out during EDA.</p>
-</li>
-<li><p>Whats .eq?</p>
-</li>
-<li><p>When you say brackets, are you referring to parentheses?</p>
-</li>
-<li><p>Im getting this error when trying to save. Why is that? "Failed to save Explore_simple.ipynb: The content of the file is newer. Do you want to overwrite the file with your changes?"</p>
-</li>
-<li><p>I ran the cells and added this print statement: <code>Note: This dataset must be a subset of a larger, comprehensive one. The values above show that the median countrys trade value is about 40% of the total.</code></p>
-</li>
-<li><p>Yes, please do that. So should I click overwrite or revert?</p>
-</li>
-<li><p>Get rid of the table showing decision → evidence. Im going to go through and edit all the "Decision:" sentences to be a narrative form.</p>
-</li>
-<li><p>What does <code>.transform</code> do here: <code>df["product_count"] = national["comm_code"].transform(...)</code>?</p>
-</li>
+<p>ChatGPT Prompt Log</p>
+<ol>
+<li>Proposal revisions</li>
 </ol>
+<p>[Uploaded two images]</p>
+<p>“For proposal two make these changes a bit following these suggestions”</p>
+<ol start="2">
+<li>Presentation structure</li>
+</ol>
+<p>[Uploaded two files]</p>
+<p>“Wait wait what if we used either of these methods for the slides and story telling? How would we restructure them a little”</p>
+<ol start="3">
+<li>Converting the proposal</li>
+</ol>
+<p>[Uploaded a PDF]</p>
+<p>“can you also put this pdf to a markdown like this example:”</p>
+<p>[Included a complete example of a DATS 6103 team proposal titled “AI Exposure and Simulated Layoff Risk,” with sections for the research question, data, exploration, modeling, and findings.]</p>
+<ol start="4">
+<li>Technical assistance</li>
+</ol>
+<p>[Uploaded an image]</p>
+<p>“what do I do”</p>
+<ol start="5">
+<li>Image submission</li>
+</ol>
+<p>[Uploaded an image without additional typed text.]</p>
+<ol start="6">
+<li>Understanding partner feedback</li>
+</ol>
+<p>[Uploaded an image]</p>
+<p>“What is my partner saying here about the data”</p>
+<ol start="7">
+<li>Communicating with partner</li>
+</ol>
+<p>[Uploaded an image]</p>
+<p>“How can I better tell him”</p>
+<ol start="8">
+<li>Reorganizing exploratory analysis</li>
+</ol>
+<p>[Uploaded a file]</p>
+<p>“Anyways from all you see here now, can you re-organize and rewrite anything if needed to make sure this makes sense for exploring and observing the data”</p>
+<ol start="9">
+<li>Random Forest dataset selection</li>
+</ol>
+<p>[Uploaded a file]</p>
+<p>“can you please analyze this and see which Data set I should do random forest on? Just put down the code here of how I would do it, dont calculate for me”</p>
+<ol start="10">
+<li>Model results</li>
+</ol>
+<p>[Uploaded an image]</p>
+<p>“So what do I put?”</p>
+<ol start="11">
+<li>Notebook organization</li>
+</ol>
+<p>[Uploaded a file]</p>
+<p>“Can you just reorganize and put the markdown per cell needed for this? Then I will just drag your file to my cvs”</p>
+<ol start="12">
+<li>Interpreting results</li>
+</ol>
+<p>[Uploaded an image]</p>
+<p>“what do these results show?”</p>
+<ol start="13">
+<li>Rewriting prediction and watchlist code</li>
+</ol>
+<p>“can you just rewrite these two:”</p>
+<p>[Followed by code for:</p>
+<ul>
+<li>Getting predicted probabilities using rf_model.predict_proba(X_test).</li>
+<li>Creating a prediction results table.</li>
+<li>Ranking commodities by predicted probability.</li>
+<li>Creating country-commodity labels.</li>
+<li>Displaying the top 20 predictions.</li>
+<li>Creating a horizontal bar chart of the top 20 predicted breakout exports.]</li>
+</ul>
+<ol start="14">
+<li>Interpreting model results</li>
+</ol>
+<p>“going back, can you tell me what these results prove or show:”</p>
 </div>
 </div>
 </div>
